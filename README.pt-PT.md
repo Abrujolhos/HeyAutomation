@@ -18,7 +18,7 @@ Serviço local para Windows que agenda e corre os teus scripts num só sítio: f
 
 ## Instalação e arranque rápido
 
-Requisitos: Windows 10/11, Node.js 24 ou superior, PowerShell.
+Requisitos: Windows 10/11, Node.js 24 ou superior, PowerShell. O Windows 10/11 é, por agora, a única plataforma suportada; Linux e macOS ainda não são suportados (contribuições são bem-vindas). O CI corre só em Windows.
 
 ```
 git clone https://github.com/Abrujolhos/HeyAutomation.git

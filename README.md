@@ -42,7 +42,7 @@ More in `docs/ARCHITECTURE.md` (Portuguese).
 - Node.js 24 or newer (uses the experimental `node:sqlite` module; an `ExperimentalWarning: SQLite` message is expected).
 - PowerShell (included with Windows) for the start scripts.
 
-Other operating systems are not supported at runtime. The unit tests that need Windows skip themselves elsewhere, so CI also runs on Linux.
+**Supported platform: Windows 10/11 only, for now.** Linux and macOS are not supported yet (process-tree handling, ACL checks and DPAPI secrets are Windows-specific); contributions are welcome. CI runs on Windows only.
 
 ## Quick start
 

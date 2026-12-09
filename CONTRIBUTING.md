@@ -4,7 +4,7 @@ Thanks for helping. HeyAutomation is alpha and Windows first; small, focused pul
 
 ## Setup
 
-Requirements: Node.js 24 or newer. Windows 10/11 is needed to run the service; the tests run on Windows and Linux (tests that need Windows skip themselves elsewhere).
+Requirements: Node.js 24 or newer. Windows 10/11 is needed to run the service; only Windows is supported and tested for now (CI runs on Windows only); Linux and macOS contributions are welcome.
 
 ```
 git clone https://github.com/Abrujolhos/HeyAutomation.git

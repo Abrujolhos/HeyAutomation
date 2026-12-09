@@ -4,7 +4,7 @@ A local Windows service. It listens on `127.0.0.1` only. There is no multi-machi
 
 ## Requirements
 
-- Windows 10 or 11.
+- Windows 10 or 11. This is the only supported platform for now; Linux and macOS are not supported yet (contributions welcome).
 - Node.js 24 or newer (it uses the experimental `node:sqlite` module; the `ExperimentalWarning: SQLite` message is expected).
 - PowerShell (included with Windows) for the start scripts.
 
