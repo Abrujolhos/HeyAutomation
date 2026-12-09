@@ -10,7 +10,7 @@ import type { AppConfig } from '../src/config.js';
 import type { RunHandle, RunProcessOptions, RunProcessResult } from '../src/runner/process.js';
 import { createServices, type Services } from '../src/services/index.js';
 import { createApp } from '../src/api/app.js';
-import { createToken, createUser, hashPassword, verifyPassword, listTokens, createLoginLimiter, type Scope } from '../src/api/auth.js';
+import { sessionTtlMs, createToken, createUser, hashPassword, verifyPassword, listTokens, createLoginLimiter, type Scope } from '../src/api/auth.js';
 import { scrypt } from 'node:crypto';
 
 let dir: string;
@@ -255,7 +255,7 @@ describe('api', () => {
 
   it('sessions expire', async () => {
     const cookie = await login();
-    clock += 13 * 3_600_000;
+    clock += sessionTtlMs() + 3_600_000; // independent of HEYAUTO_SESSION_HOURS in the shell
     expect((await call('/api/automations', { headers: { cookie } })).status).toBe(401);
   });
 
