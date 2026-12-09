@@ -203,7 +203,7 @@ describe('args: URL, /flag: and @ forms', () => {
 describe.runIf(process.platform === 'win32')('non-ASCII paths on real ACLs (fail-closed)', () => {
   const sh = (cmd: string, args: string[]) => spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true });
   let base: string;
-  beforeEach(() => { mkdirSync('D:/Temp', { recursive: true }); base = mkdtempSync('D:/Temp/heyauto-acl-'); });
+  beforeEach(() => { base = mkdtempSync(path.join(tmpdir(), 'heyauto-acl-')); });
   afterEach(() => rmSync(base, { recursive: true, force: true }));
 
   for (const name of ['ação', 'Relatórios']) {

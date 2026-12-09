@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { psEnv } from './psenv.js';
+import { psEnv, POWERSHELL_PATH } from './psenv.js';
 
 export const ALLOW_INSECURE_ENV = 'HEYAUTO_ALLOW_INSECURE_ACL';
 
@@ -80,7 +80,7 @@ export function nearestRealPath(p: string): string {
 export function readAcls(paths: string[]): AclRead & { errors: { path: string; message: string }[] } {
   const existing = [...new Set(paths.map(nearestRealPath))];
   const b64 = Buffer.from(JSON.stringify(existing), 'utf8').toString('base64');
-  const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', READ_SCRIPT], {
+  const r = spawnSync(POWERSHELL_PATH, ['-NoProfile', '-NonInteractive', '-Command', READ_SCRIPT], {
     encoding: 'utf8', windowsHide: true, shell: false, timeout: 30_000,
     env: psEnv(process.env, { HEYAUTO_ACL_PATHS_B64: b64 }), // sem PSModulePath: ver psenv.ts
   });

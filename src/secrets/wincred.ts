@@ -3,11 +3,10 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, u
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { assertSecretName, isValidSecretName } from './refs.js';
-import { psEnv } from '../security/psenv.js';
+import { psEnv, POWERSHELL_PATH } from '../security/psenv.js';
 import { SecretError, type SecretProvider } from './types.js';
 
-/** Windows PowerShell 5.1 pelo caminho absoluto de System32 (nunca pelo PATH). */
-export const POWERSHELL_PATH = path.join(process.env.SystemRoot ?? process.env.SYSTEMROOT ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+export { POWERSHELL_PATH };
 export const MAX_SECRET_BYTES = 16 * 1024;
 const HELPER_TIMEOUT_MS = 20_000;
 const MAX_HELPER_OUT = 1024 * 1024;

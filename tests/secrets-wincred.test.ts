@@ -48,7 +48,8 @@ describe('wincred (platform independent)', () => {
 describe.skipIf(!win)('wincred DPAPI (Windows only)', () => {
   it('round-trips unicode, quotes and multi-line values; the blob is not plaintext', async () => {
     const v = createWincredVault({ dir, timeoutMs: 60_000 }); // cold PowerShell start can exceed the 20 s default on slow machines
-    const values = ['simple-value-123', 'ação €uro "q" \'s\' $x `y` %PATH% \\ end', 'line1\nline2\r\nline3', 'x'.repeat(5000)];
+    // Each set/get is one PowerShell cold start (10-14 s on the CI runner): keep the calls few.
+    const values = ['ação €uro "q" \'s\' $x `y` %PATH% \\ end\nline2\r\nline3', 'x'.repeat(5000)];
     for (const [i, val] of values.entries()) {
       await v.set(`k${i}`, val);
       expect(await v.get(`k${i}`, signal())).toBe(val);
@@ -56,8 +57,8 @@ describe.skipIf(!win)('wincred DPAPI (Windows only)', () => {
       expect(blob.includes(Buffer.from(val.slice(0, 12)))).toBe(false);
       expect(blob.toString('latin1')).not.toContain(val.slice(0, 12));
     }
-    expect(v.list()).toEqual(['k0', 'k1', 'k2', 'k3']);
-  }, 90_000);
+    expect(v.list()).toEqual(['k0', 'k1']);
+  }, 180_000);
 
   it('overwrites atomically and leaves no temp files', async () => {
     const v = createWincredVault({ dir, timeoutMs: 60_000 });
@@ -65,7 +66,7 @@ describe.skipIf(!win)('wincred DPAPI (Windows only)', () => {
     await v.set('same', 'second-value-2');
     expect(await v.get('same', signal())).toBe('second-value-2');
     expect(readdirSync(dir)).toEqual(['same.bin']);
-  }, 90_000);
+  }, 180_000);
 
   it('is case-insensitive on names (stored lower case)', async () => {
     const v = createWincredVault({ dir });

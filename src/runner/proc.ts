@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { psEnv } from '../security/psenv.js';
+import { psEnv, POWERSHELL_PATH } from '../security/psenv.js';
 
 /** Operações sobre processos do sistema, injetáveis para os testes. */
 export interface ProcTools {
@@ -18,7 +18,7 @@ const childEnv = (): NodeJS.ProcessEnv => (process.platform === 'win32' ? psEnv(
 function command(pid: number): { cmd: string; args: string[] } {
   if (process.platform === 'win32') {
     return {
-      cmd: 'powershell.exe',
+      cmd: POWERSHELL_PATH,
       args: ['-NoProfile', '-NonInteractive', '-Command',
         `$p = Get-Process -Id ${pid} -ErrorAction SilentlyContinue; if ($p) { $p.StartTime.ToUniversalTime().ToString('o') }`],
     };

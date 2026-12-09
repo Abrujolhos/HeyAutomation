@@ -6,6 +6,11 @@
  */
 const PS_ENV_KEYS = ['SystemRoot', 'windir', 'SystemDrive', 'TEMP', 'TMP', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'ProgramData', 'ProgramFiles', 'USERNAME', 'USERDOMAIN', 'COMPUTERNAME'];
 
+import path from 'node:path';
+
+/** Windows PowerShell 5.1 pelo caminho absoluto de System32 (nunca pelo PATH). */
+export const POWERSHELL_PATH = path.join(process.env.SystemRoot ?? process.env.SYSTEMROOT ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+
 export function psEnv(source: NodeJS.ProcessEnv = process.env, extra: Record<string, string> = {}): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const want of PS_ENV_KEYS) {
