@@ -1,0 +1,6 @@
+logs/
+*.log
+.env
+*.secret
+__pycache__/
+node_modules/

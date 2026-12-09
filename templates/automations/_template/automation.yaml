@@ -1,0 +1,31 @@
+# Manifesto da automação. O id tem de ser igual ao nome da pasta.
+id: __ID__
+name: "__NAME__"
+description: Descreve em uma frase (máximo 200 caracteres) o que esta automação faz.
+kind: script
+
+# O executável vai em "command" e os argumentos em "args" (lista). Nunca uma linha de shell.
+command: node
+args: [run.mjs]
+cwd: .
+
+timeout_sec: 300
+
+# Sem horário: só corre quando alguém a lança. Só se liga um horário depois de o utilizador o aprovar.
+# Exemplo (não ligar sem OK): - { type: schedule, cron: "0 8 * * 1-5", tz: Europe/Lisbon }
+triggers:
+  - { type: manual }
+
+# true se o script envia algo para fora (email, mensagem, publicação, API de terceiros).
+sends_external: __SENDS_EXTERNAL__
+# draft_only: nunca envia de verdade. approval: pede aprovação. auto: só com auto_confirmed: true.
+mode: draft_only
+
+overlap: skip
+retry: { limit: 0, interval_sec: 60, jitter: 0 }
+
+# Segredos: só a referência, nunca o valor. O script recebe-os como variáveis de ambiente.
+# Guardar com: npm run heyauto -- secret set <nome>  (o valor lê-se do stdin ou de um prompt oculto)
+# secrets:
+#   API_KEY: "wincred:nome-do-segredo"
+#   OUTRO: "bws:00000000-0000-0000-0000-000000000000"   # Bitwarden Secrets Manager (opcional)

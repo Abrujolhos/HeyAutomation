@@ -1,0 +1,16 @@
+id: failure-demo
+name: Failure demo
+description: Falha sempre, de propósito. Serve para ver o fluxo de falha, o log e o disjuntor. Nunca tem horário.
+kind: script
+command: node
+args: [run.mjs]
+cwd: .
+timeout_sec: 30
+
+# Só manual, nunca com horário.
+triggers:
+  - { type: manual }
+
+sends_external: false
+mode: draft_only
+overlap: skip

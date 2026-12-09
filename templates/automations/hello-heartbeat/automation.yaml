@@ -1,0 +1,17 @@
+id: hello-heartbeat
+name: Hello heartbeat
+description: Escreve um relatório curto a dizer que o HeyAutomation está vivo. Serve para ver o fluxo de uma execução com sucesso.
+kind: script
+command: node
+args: [run.mjs]
+cwd: .
+timeout_sec: 60
+
+# Só manual por omissão. Para o correr de 5 em 5 minutos, depois de o utilizador aprovar, acrescentar:
+#   - { type: schedule, cron: "*/5 * * * *", tz: Europe/Lisbon }
+triggers:
+  - { type: manual }
+
+sends_external: false
+mode: draft_only
+overlap: skip

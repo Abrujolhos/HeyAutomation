@@ -1,0 +1,27 @@
+# dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# environment and secrets
+.env
+.env.*
+!.env.example
+/secrets/
+*.pem
+*.key
+*.bin
+
+# runtime data and user workspace (never part of the repository)
+/data/
+/automations/
+/documents/
+*.sqlite
+*.sqlite-*
+*.db
+*.log
+
+# editors and local tooling
+.vscode/
+/wt/

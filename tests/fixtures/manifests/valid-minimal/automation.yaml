@@ -1,0 +1,6 @@
+id: valid-minimal
+name: Minimal
+description: Smallest valid manifest.
+command: python
+args: [main.py]
+timeout_sec: 60
