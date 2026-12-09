@@ -40,9 +40,9 @@ describe('aclProblems: unreadable paths', () => {
   });
 });
 
-describe.runIf(process.platform === 'win32')('readAcls on Windows: per-path try/catch', () => {
-  // CI skip: PowerShell cold start on the GitHub runner exceeds the probe timeout; runs locally.
-  it.skipIf(process.env.CI === 'true')('a missing drive does not fail the read of the other paths', () => {
+// CI skip: real powershell.exe on the GitHub runner has erratic 10-30 s cold starts; runs locally.
+describe.runIf(process.platform === 'win32' && process.env.CI !== 'true')('readAcls on Windows: per-path try/catch', () => {
+  it('a missing drive does not fail the read of the other paths', () => {
     const r = readAcls(['Z:\\nope', root]);
     expect(r.errors?.some((e) => e.path.toUpperCase().startsWith('Z:'))).toBe(true);
     expect(r.entries.some((e) => e.path === realpathSync.native(root))).toBe(true);
@@ -201,7 +201,8 @@ describe('args: URL, /flag: and @ forms', () => {
   });
 });
 
-describe.runIf(process.platform === 'win32')('non-ASCII paths on real ACLs (fail-closed)', () => {
+// CI skip: real powershell.exe on the GitHub runner has erratic 10-30 s cold starts; runs locally.
+describe.runIf(process.platform === 'win32' && process.env.CI !== 'true')('non-ASCII paths on real ACLs (fail-closed)', () => {
   const sh = (cmd: string, args: string[]) => spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true });
   let base: string;
   beforeEach(() => { base = mkdtempSync(path.join(tmpdir(), 'heyauto-acl-')); });

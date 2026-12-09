@@ -138,7 +138,8 @@ describe('bws executable path gate', () => {
 
 // ACL real (sem mock): pastas temporárias sob D:/Temp, com `icacls`. Só em Windows e se D:/Temp existir.
 const REAL_ROOT = 'D:/Temp';
-const canReal = process.platform === 'win32' && existsSync(REAL_ROOT);
+// CI skip: real powershell.exe on the GitHub runner has erratic 10-30 s cold starts; runs locally.
+const canReal = process.platform === 'win32' && process.env.CI !== 'true' && existsSync(REAL_ROOT);
 describe.runIf(canReal)('bws executable path gate with the REAL ACL guard (no mock)', () => {
   let base: string;
   const AUTH_USERS = '*S-1-5-11';

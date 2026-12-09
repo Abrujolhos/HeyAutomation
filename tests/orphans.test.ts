@@ -91,7 +91,7 @@ describe('orphans: pid and process tree', () => {
     expect(db.prepare('SELECT pid, pid_started FROM runs WHERE id = ?').get(run.id)).toEqual({ pid: 4242, pid_started: 'T0' });
   });
 
-  // CI skip: PowerShell cold start on the GitHub runner exceeds the probe timeout; runs locally.
+  // CI skip: real powershell.exe on the GitHub runner has erratic 10-30 s cold starts; runs locally.
   it.skipIf(process.env.CI === 'true')('kills the leftover process TREE when pid and creation time match, and marks the run lost', async () => {
     const t = spawnDetachedTree();
     await waitFile(join(dir, 'child.pid'));
@@ -109,7 +109,7 @@ describe('orphans: pid and process tree', () => {
     expect(await waitDead(child)).toBe(true);
   }, 30_000);
 
-  // CI skip: PowerShell cold start on the GitHub runner exceeds the probe timeout; runs locally.
+  // CI skip: real powershell.exe on the GitHub runner has erratic 10-30 s cold starts; runs locally.
   it.skipIf(process.env.CI === 'true')('does NOT kill a live process whose creation time differs (recycled pid)', async () => {
     const t = spawnDetachedTree();
     await waitFile(join(dir, 'child.pid'));

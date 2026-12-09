@@ -6,6 +6,8 @@ Thanks for helping. HeyAutomation is alpha and Windows first; small, focused pul
 
 Requirements: Node.js 24 or newer. Windows 10/11 is needed to run the service; only Windows is supported and tested for now (CI runs on Windows only); Linux and macOS contributions are welcome.
 
+On CI (`CI=true`) the tests that spawn the real `powershell.exe` are skipped (ACL reads, the `.ps1` script tests, the orphan process-tree tests, the real-ACL bws gate), because the GitHub runner's PowerShell cold start is erratic. Run `npm test` locally on Windows before opening a PR.
+
 ```
 git clone https://github.com/Abrujolhos/HeyAutomation.git
 cd HeyAutomation
