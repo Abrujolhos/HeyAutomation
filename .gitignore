@@ -18,9 +18,8 @@ coverage/
 /automations/
 /documents/
 /private/
-private/
-*login*.txt
-*credentials*
+/*login*.txt
+/*credentials*
 *.secret
 *.token
 *.sqlite

@@ -12,8 +12,15 @@ function tmp(): string {
 }
 afterEach(() => { for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true }); });
 
+function ancestorHasGit(dir: string): boolean {
+  for (let d = dir; ; d = path.dirname(d)) {
+    if (existsSync(path.join(d, '.git'))) return true;
+    if (path.dirname(d) === d) return false;
+  }
+}
+
 describe('ensureWorkspaceGuard', () => {
-  it('creates private/ and a catch-all .gitignore, no warnings for a clean dir', () => {
+  it.skipIf(ancestorHasGit(tmpdir()))('creates private/ and a catch-all .gitignore, no warnings for a clean dir', () => {
     const root = tmp();
     const { warnings } = ensureWorkspaceGuard(root);
     expect(existsSync(path.join(root, 'private'))).toBe(true);
@@ -36,6 +43,23 @@ describe('ensureWorkspaceGuard', () => {
     const { warnings } = ensureWorkspaceGuard(root);
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toMatch(/git work tree/);
+  });
+
+  it('writes nothing when the root itself contains .git', () => {
+    const root = tmp();
+    mkdirSync(path.join(root, '.git'));
+    const { warnings } = ensureWorkspaceGuard(root);
+    expect(warnings).toHaveLength(1);
+    expect(existsSync(path.join(root, '.gitignore'))).toBe(false);
+    expect(existsSync(path.join(root, 'private'))).toBe(false);
+  });
+
+  it.skipIf(ancestorHasGit(tmpdir()))('falls back to the resolved path for a nonexistent root', () => {
+    const root = path.join(tmp(), 'does', 'not', 'exist');
+    let result: { warnings: string[] } | undefined;
+    expect(() => { result = ensureWorkspaceGuard(root); }).not.toThrow();
+    expect(result!.warnings).toEqual([]);
+    expect(readFileSync(path.join(root, '.gitignore'), 'utf8')).toBe('*\n');
   });
 
   it('never throws on an unusable path', () => {
