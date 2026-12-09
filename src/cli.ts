@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { join } from 'node:path';
-import { loadConfig } from './config.js';
+import { loadConfig, workspaceRoot } from './config.js';
+import { ensureWorkspaceGuard } from './workspace.js';
 import { migrate, openDb } from './db/db.js';
 import { createHiddenAsk } from './cli/prompt.js';
 import { runInit, type CliIo } from './cli/init.js';
@@ -77,6 +78,7 @@ async function main(argv: string[]): Promise<number> {
     io.err(USAGE);
     return cmd === undefined || cmd === '--help' || cmd === 'help' ? 0 : 2;
   }
+  if (cmd === 'init') for (const w of ensureWorkspaceGuard(workspaceRoot()).warnings) io.err(`warning: ${w}`);
   const db = openDb(join(loadConfig().dataDir, 'db.sqlite'));
   try {
     migrate(db);

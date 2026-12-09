@@ -4,7 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from '@hono/node-server';
 import { createApp, type ApiDeps } from './api/app.js';
-import { loadConfig } from './config.js';
+import { loadConfig, workspaceRoot } from './config.js';
+import { ensureWorkspaceGuard } from './workspace.js';
 import { migrate, openDb } from './db/db.js';
 import { Engine } from './engine/engine.js';
 import { makeFatalHandler } from './fatal.js';
@@ -70,6 +71,8 @@ async function main(): Promise<void> {
     process.exitCode = 1;
     return;
   }
+
+  for (const w of ensureWorkspaceGuard(workspaceRoot()).warnings) { log(`WARN ${w}`); console.error(w); }
 
   let lock: { release(): Promise<void> };
   try {

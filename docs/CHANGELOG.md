@@ -4,6 +4,7 @@
 
 ## Não lançado
 
+- Workspace guard: on service start and `heyauto init`, creates `<root>/private`, writes a `*` `.gitignore` at the workspace root if missing, and warns when the root is inside a git work tree. Repo `.gitignore` now also ignores `private/`, `*login*.txt`, `*credentials*`, `*.secret`, `*.token`.
 - Duração da sessão da UI configurável com `HEYAUTO_SESSION_HOURS` (1 a 8760 h, por omissão 12).
 
 ## Não lançado (preparação para publicação)

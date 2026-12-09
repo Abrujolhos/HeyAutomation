@@ -20,6 +20,10 @@ All folders default to subfolders of one root: `HEYAUTO_HOME`, or `%USERPROFILE%
 
 The application itself can live anywhere (for example the folder you cloned it into).
 
+### Where your data lives
+
+The default root is `%USERPROFILE%\HeyAutomation`, or `HEYAUTO_HOME` when set. `data`, `automations`, `documents`, `private` and `secrets` under it are never part of the repository. The workspace guard (run at service start and by `heyauto init`) creates `<root>\private`, writes a `.gitignore` containing `*` at the root if none exists (an existing one is never overwritten) and warns if the root is inside a git work tree.
+
 ## Environment variables
 
 All optional. The service does not read a `.env` file: set them in the environment of the process (or your user environment). `.env.example` lists the main ones.

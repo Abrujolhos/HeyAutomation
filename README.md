@@ -79,6 +79,10 @@ Details in [SECURITY.md](SECURITY.md) and `docs/SECURITY.md` (Portuguese). Repor
 
 The `automations/` folder (your scripts and manifests), `data/` (database, logs, run folders, backups) and `documents/` live outside the application code and are git-ignored here. `heyauto workspace init` makes the automations folder a local git repository with no remote, and the service takes a daily backup. Keep your scripts private unless you decide otherwise.
 
+## Where your data lives
+
+By default the workspace root is `%USERPROFILE%\HeyAutomation` (or the folder in `HEYAUTO_HOME`). Inside it, `data`, `automations`, `documents`, `private` and `secrets` are never part of this repository. On startup and on `heyauto init`, a guard creates `private/`, writes a `*` `.gitignore` at the workspace root (only if none exists) and warns if the root sits inside a git work tree.
+
 ## Documentation
 
 Root documents are in English. The technical documents in `docs/` are in Portuguese (PT-PT); translations are welcome. Start at `docs/INDEX.md`.

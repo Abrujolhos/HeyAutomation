@@ -40,6 +40,10 @@ Só escuta em loopback, valida `Host` e `Origin`, usa tokens revogáveis por âm
 
 As pastas `automations/`, `data/` e `documents/` ficam fora do código da aplicação e estão no `.gitignore`.
 
+## Onde ficam os teus dados
+
+Por omissão a raiz do espaço de trabalho é `%USERPROFILE%\HeyAutomation` (ou a pasta definida em `HEYAUTO_HOME`). Lá dentro, `data`, `automations`, `documents`, `private` e `secrets` nunca fazem parte do repositório. No arranque e em `heyauto init`, uma proteção cria `private/`, escreve um `.gitignore` com `*` na raiz (só se não existir) e avisa se a raiz estiver dentro de uma árvore git.
+
 ## Documentação, contribuições e licença
 
 A documentação técnica está em `docs/` (português). Ver [CONTRIBUTING.md](CONTRIBUTING.md). Licença [MIT](LICENSE).
