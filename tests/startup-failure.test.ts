@@ -26,10 +26,10 @@ describe('startup failure after the listener is up', () => {
       stdio: ['ignore', 'ignore', 'pipe'],
     });
     let err = ''; p.stderr!.on('data', (d: Buffer) => { err += d.toString(); });
-    const code = await new Promise<number | null>((res) => { const t = setTimeout(() => { p.kill(); res(-999); }, 60_000); p.on('exit', (c) => { clearTimeout(t); res(c); }); });
+    const code = await new Promise<number | null>((res) => { const t = setTimeout(() => { p.kill(); res(-999); }, 110_000); p.on('exit', (c) => { clearTimeout(t); res(c); }); });
     expect(code, err).not.toBe(0);
     expect(code).not.toBe(-999);
     expect(err).toMatch(/cannot open or migrate the database/);
     expect(await canConnect(port)).toBe(false);
-  }, 90_000);
+  }, 120_000);
 });

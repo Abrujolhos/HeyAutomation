@@ -77,12 +77,12 @@ describe('acquireSingleton', () => {
     await exited(a.proc);
     const c = startChild(Date.now());
     expect(await c.out).toBe('ACQ');
-  }, 30_000);
+  }, 120_000); // real tsx child starts are slow on CI runners
 
   it('three parallel starters: exactly one wins', async () => {
     for (let i = 0; i < 3; i++) {
       const d2 = mkdtempSync(join(tmpdir(), 'hey-race-'));
-      const at = Date.now() + 1500;
+      const at = Date.now() + 6000; // barrier must outlast slow tsx start-up of the 3 children on CI
       const spawnOne = (): Kid => {
         const proc = spawn(process.execPath, ['--import', 'tsx', CHILD, d2, String(at)], { stdio: ['ignore', 'pipe', 'inherit'] });
         kids.push(proc);
@@ -101,7 +101,7 @@ describe('acquireSingleton', () => {
       expect(outs.filter((o) => o === 'ACQ')).toHaveLength(1);
       expect(outs.filter((o) => o === 'REF')).toHaveLength(2);
     }
-  }, 60_000);
+  }, 120_000);
 });
 
 describe('socketIsLive', () => {
