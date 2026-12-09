@@ -2,6 +2,10 @@
 
 > Documentação técnica em português (PT-PT); traduções bem-vindas.
 
+## Não lançado
+
+- Duração da sessão da UI configurável com `HEYAUTO_SESSION_HOURS` (1 a 8760 h, por omissão 12).
+
 ## Não lançado (preparação para publicação)
 
 - Licença MIT, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, modelos de issue e de PR, CI (Windows e Linux) e Dependabot.

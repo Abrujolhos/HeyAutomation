@@ -31,6 +31,7 @@ All optional. The service does not read a `.env` file: set them in the environme
 | `HEYAUTO_DATA_DIR` | `<root>\data` | |
 | `HEYAUTO_AUTOMATIONS_DIR` | `<root>\automations` | |
 | `HEYAUTO_DOCUMENTS_DIR` | `<root>\documents` | |
+| `HEYAUTO_SESSION_HOURS` | `12` | how long a UI login lasts, 1 to 8760 hours (use e.g. `720` to stay signed in on your own PC; the cookie is HttpOnly, SameSite=Strict, localhost only) |
 | `HEYAUTO_TZ` | `Europe/Lisbon` | IANA time zone for schedules without their own `tz` |
 | `HEYAUTO_GLOBAL_CONCURRENCY` | `2` | simultaneous runs (always 1 per automation) |
 | `HEYAUTO_LOG_RETENTION_DAYS` | `30` | older logs and run folders are deleted |

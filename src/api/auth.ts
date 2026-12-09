@@ -118,12 +118,21 @@ export function createLoginLimiter(free = 5, baseMs = 30_000, maxMs = 900_000, d
 
 // ---------------------------------------------------------------- sessões
 
-export const SESSION_TTL_MS = 12 * 3_600_000;
+const DEFAULT_SESSION_HOURS = 12;
+
+/** Session lifetime: HEYAUTO_SESSION_HOURS (1 to 8760, whole hours), default 12. Longer = stay signed in on this PC. */
+export function sessionTtlMs(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env.HEYAUTO_SESSION_HOURS;
+  const h = raw && /^\d{1,4}$/.test(raw) ? Number(raw) : DEFAULT_SESSION_HOURS;
+  return (h >= 1 && h <= 8760 ? h : DEFAULT_SESSION_HOURS) * 3_600_000;
+}
+
+export const SESSION_TTL_MS = sessionTtlMs();
 
 /** O id devolvido ao browser nunca é guardado: só o seu sha256. */
 export function createSession(db: Db, now: Date): { id: string; expiresAt: Date } {
   const id = randomBytes(32).toString('base64url');
-  const expiresAt = new Date(now.getTime() + SESSION_TTL_MS);
+  const expiresAt = new Date(now.getTime() + sessionTtlMs());
   db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now.toISOString());
   db.prepare('INSERT INTO sessions (id, expires_at) VALUES (?, ?)').run(sha256hex(id), expiresAt.toISOString());
   return { id, expiresAt };
