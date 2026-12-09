@@ -45,7 +45,8 @@ describe('wincred (platform independent)', () => {
   });
 });
 
-describe.skipIf(!win)('wincred DPAPI (Windows only)', () => {
+// CI skip: real powershell.exe on the GitHub runner has erratic 10-30 s cold starts; runs locally.
+describe.skipIf(!win || process.env.CI === 'true')('wincred DPAPI (Windows only)', () => {
   it('round-trips unicode, quotes and multi-line values; the blob is not plaintext', async () => {
     const v = createWincredVault({ dir, timeoutMs: 60_000 }); // cold PowerShell start can exceed the 20 s default on slow machines
     // Each set/get is one PowerShell cold start (10-14 s on the CI runner): keep the calls few.
