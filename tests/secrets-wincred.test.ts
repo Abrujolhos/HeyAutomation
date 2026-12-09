@@ -46,9 +46,8 @@ describe('wincred (platform independent)', () => {
 });
 
 describe.skipIf(!win)('wincred DPAPI (Windows only)', () => {
-  // CI skip: DPAPI helper times out on the GitHub runner account (no usable user profile); runs locally.
-  it.skipIf(process.env.CI === 'true')('round-trips unicode, quotes and multi-line values; the blob is not plaintext', async () => {
-    const v = createWincredVault({ dir });
+  it('round-trips unicode, quotes and multi-line values; the blob is not plaintext', async () => {
+    const v = createWincredVault({ dir, timeoutMs: 60_000 }); // cold PowerShell start can exceed the 20 s default on slow machines
     const values = ['simple-value-123', 'ação €uro "q" \'s\' $x `y` %PATH% \\ end', 'line1\nline2\r\nline3', 'x'.repeat(5000)];
     for (const [i, val] of values.entries()) {
       await v.set(`k${i}`, val);
@@ -58,16 +57,15 @@ describe.skipIf(!win)('wincred DPAPI (Windows only)', () => {
       expect(blob.toString('latin1')).not.toContain(val.slice(0, 12));
     }
     expect(v.list()).toEqual(['k0', 'k1', 'k2', 'k3']);
-  }, 60_000);
+  }, 90_000);
 
-  // CI skip: DPAPI helper times out on the GitHub runner account (no usable user profile); runs locally.
-  it.skipIf(process.env.CI === 'true')('overwrites atomically and leaves no temp files', async () => {
-    const v = createWincredVault({ dir });
+  it('overwrites atomically and leaves no temp files', async () => {
+    const v = createWincredVault({ dir, timeoutMs: 60_000 });
     await v.set('same', 'first-value-1');
     await v.set('same', 'second-value-2');
     expect(await v.get('same', signal())).toBe('second-value-2');
     expect(readdirSync(dir)).toEqual(['same.bin']);
-  }, 30_000);
+  }, 90_000);
 
   it('is case-insensitive on names (stored lower case)', async () => {
     const v = createWincredVault({ dir });

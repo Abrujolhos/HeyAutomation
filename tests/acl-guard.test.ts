@@ -40,8 +40,7 @@ describe('aclProblems: unreadable paths', () => {
   });
 });
 
-// CI skip: the GitHub Windows runner cannot load Microsoft.PowerShell.Security for Windows PowerShell 5.1 (Get-Acl fails); runs locally.
-describe.runIf(process.platform === 'win32' && process.env.CI !== 'true')('readAcls on Windows: per-path try/catch', () => {
+describe.runIf(process.platform === 'win32')('readAcls on Windows: per-path try/catch', () => {
   it('a missing drive does not fail the read of the other paths', () => {
     const r = readAcls(['Z:\\nope', root]);
     expect(r.errors?.some((e) => e.path.toUpperCase().startsWith('Z:'))).toBe(true);
@@ -201,8 +200,7 @@ describe('args: URL, /flag: and @ forms', () => {
   });
 });
 
-// CI skip: the GitHub Windows runner cannot load Microsoft.PowerShell.Security for Windows PowerShell 5.1 (Get-Acl fails); runs locally.
-describe.runIf(process.platform === 'win32' && process.env.CI !== 'true')('non-ASCII paths on real ACLs (fail-closed)', () => {
+describe.runIf(process.platform === 'win32')('non-ASCII paths on real ACLs (fail-closed)', () => {
   const sh = (cmd: string, args: string[]) => spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true });
   let base: string;
   beforeEach(() => { mkdirSync('D:/Temp', { recursive: true }); base = mkdtempSync('D:/Temp/heyauto-acl-'); });

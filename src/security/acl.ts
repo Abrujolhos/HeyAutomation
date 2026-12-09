@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { psEnv } from './psenv.js';
 
 export const ALLOW_INSECURE_ENV = 'HEYAUTO_ALLOW_INSECURE_ACL';
 
@@ -81,7 +82,7 @@ export function readAcls(paths: string[]): AclRead & { errors: { path: string; m
   const b64 = Buffer.from(JSON.stringify(existing), 'utf8').toString('base64');
   const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', READ_SCRIPT], {
     encoding: 'utf8', windowsHide: true, shell: false, timeout: 30_000,
-    env: { ...process.env, HEYAUTO_ACL_PATHS_B64: b64 },
+    env: psEnv(process.env, { HEYAUTO_ACL_PATHS_B64: b64 }), // sem PSModulePath: ver psenv.ts
   });
   if (r.status !== 0) throw new Error(`could not read ACLs: ${(r.stderr || r.error?.message || 'powershell failed').trim()}`);
   const parsed = JSON.parse(Buffer.from(r.stdout.trim(), 'base64').toString('utf8')) as {

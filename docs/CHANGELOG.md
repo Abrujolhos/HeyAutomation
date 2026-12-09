@@ -4,12 +4,13 @@
 
 ## Não lançado
 
+- Correção: `readAcls`, o ajudante `wincred` e a leitura do `startTime` passam ao `powershell.exe` 5.1 um ambiente mínimo (`src/security/psenv.ts`) sem `PSModulePath`. Com o serviço lançado a partir do PowerShell 7 o `PSModulePath` herdado impedia o 5.1 de carregar `Microsoft.PowerShell.Security` e o `Get-Acl` falhava (a proteção por ACL fechava por defeito, mas o arranque ficava bloqueado).
 - Workspace guard: on service start and `heyauto init`, creates `<root>/private`, writes a `*` `.gitignore` at the workspace root if missing, and warns when the root is inside a git work tree. Repo `.gitignore` now also ignores `private/`, `*login*.txt`, `*credentials*`, `*.secret`, `*.token`.
 - Duração da sessão da UI configurável com `HEYAUTO_SESSION_HOURS` (1 a 8760 h, por omissão 12).
 
 ## Não lançado (preparação para publicação)
 
-- Licença MIT, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, modelos de issue e de PR, CI (Windows e Linux) e Dependabot.
+- Licença MIT, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, modelos de issue e de PR, CI (só Windows; Linux e macOS ainda não são suportados) e Dependabot.
 - A raiz por omissão passa a ser `%USERPROFILE%\HeyAutomation` (antes `D:\HeyAutomation`); nova variável `HEYAUTO_HOME`. Quem já usa outra pasta tem de definir `HEYAUTO_HOME` (ou as três `HEYAUTO_*_DIR`).
 - Símbolo da interface substituído por um símbolo neutro; documentação despersonalizada; README, INSTALL, USAGE e SECURITY da raiz em inglês.
 - Removidos documentos internos de trabalho (planos, diário, evidências); o backlog passou para `docs/ROADMAP.md`.

@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, u
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { assertSecretName, isValidSecretName } from './refs.js';
+import { psEnv } from '../security/psenv.js';
 import { SecretError, type SecretProvider } from './types.js';
 
 /** Windows PowerShell 5.1 pelo caminho absoluto de System32 (nunca pelo PATH). */
@@ -17,17 +18,6 @@ const WIN_ONLY = 'wincred só funciona em Windows (cofre DPAPI)';
 const HEADER = "$ErrorActionPreference='Stop'\nAdd-Type -AssemblyName System.Security\n$b=[Convert]::FromBase64String(([Console]::In.ReadToEnd()).Trim())\n$e=[Text.Encoding]::UTF8.GetBytes('" + ENTROPY + "')\n$s=[Security.Cryptography.DataProtectionScope]::CurrentUser\n";
 const PROTECT = HEADER + '[Console]::Out.Write([Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect($b,$e,$s)))';
 const UNPROTECT = HEADER + '[Console]::Out.Write([Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Unprotect($b,$e,$s)))';
-
-/** Variáveis que o PowerShell precisa para arrancar; nada mais do ambiente do serviço. */
-const PS_ENV_KEYS = ['SystemRoot', 'windir', 'SystemDrive', 'TEMP', 'TMP', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'ProgramData', 'ProgramFiles', 'USERNAME', 'USERDOMAIN', 'COMPUTERNAME'];
-function psEnv(): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = {};
-  for (const want of PS_ENV_KEYS) {
-    const k = Object.keys(process.env).find((x) => x.toLowerCase() === want.toLowerCase());
-    if (k !== undefined && process.env[k] !== undefined) env[want] = process.env[k];
-  }
-  return env;
-}
 
 export interface WincredOptions {
   /** Pasta dos blobs: `<dataDir>/secrets`. */

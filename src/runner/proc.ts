@@ -1,4 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
+import { psEnv } from '../security/psenv.js';
 
 /** Operações sobre processos do sistema, injetáveis para os testes. */
 export interface ProcTools {
@@ -10,6 +11,9 @@ export interface ProcTools {
 }
 
 const validPid = (pid: number): boolean => Number.isInteger(pid) && pid > 0;
+
+/** No Windows o filho é o PowerShell 5.1: ambiente mínimo, sem PSModulePath do PowerShell 7. */
+const childEnv = (): NodeJS.ProcessEnv => (process.platform === 'win32' ? psEnv() : process.env);
 
 function command(pid: number): { cmd: string; args: string[] } {
   if (process.platform === 'win32') {
@@ -28,7 +32,7 @@ export const realProc: ProcTools = {
     const { cmd, args } = command(pid);
     return new Promise((resolve) => {
       let out = '';
-      const c = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, shell: false });
+      const c = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, shell: false, env: childEnv() });
       c.stdout.on('data', (b: Buffer) => { out += b.toString('utf8'); });
       c.on('error', () => resolve(null));
       c.on('close', () => resolve(out.trim() || null));
@@ -37,7 +41,7 @@ export const realProc: ProcTools = {
   startTimeSync(pid) {
     if (!validPid(pid)) return null;
     const { cmd, args } = command(pid);
-    const r = spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true, shell: false, timeout: 15_000 });
+    const r = spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true, shell: false, timeout: 15_000, env: childEnv() });
     return r.status === 0 ? r.stdout.trim() || null : null;
   },
   killTreeSync(pid) {

@@ -46,8 +46,7 @@ describe('checkAcl gate', () => {
 });
 
 describe.runIf(process.platform === 'win32')('Windows', () => {
-  // CI skip: the GitHub Windows runner cannot load Microsoft.PowerShell.Security for Windows PowerShell 5.1 (Get-Acl fails); runs locally.
-  it.skipIf(process.env.CI === 'true')('readAcls reads a real directory through Get-Acl', () => {
+  it('readAcls reads a real directory through Get-Acl', () => {
     const d = mkdtempSync(join(tmpdir(), 'heyauto-acl-'));
     try {
       const r = readAcls([join(d, 'not-yet-created')]);
@@ -81,9 +80,11 @@ describe.runIf(process.platform === 'win32')('Windows', () => {
 });
 
 describe.runIf(process.platform === 'win32')('PowerShell scripts', () => {
+  // A parent PowerShell 7 exports a PSModulePath that breaks Get-Acl in Windows PowerShell 5.1 (same as the service).
+  const envWithoutPsModulePath = (): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(process.env).filter(([k]) => k.toLowerCase() !== 'psmodulepath'));
   const scripts = join(import.meta.dirname, '..', 'scripts');
   const ps = (args: string[], env: Record<string, string> = {}) =>
-    spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', ...args], { encoding: 'utf8', env: { ...process.env, ...env } });
+    spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', ...args], { encoding: 'utf8', env: { ...envWithoutPsModulePath(), ...env } });
 
   it('every .ps1 parses', () => {
     for (const f of ['acl-check.ps1', 'harden-acl.ps1', 'install-logon-task.ps1', 'start.ps1', 'open.ps1', 'uninstall-logon-task.ps1', 'stop.ps1']) {
@@ -106,8 +107,7 @@ describe.runIf(process.platform === 'win32')('PowerShell scripts', () => {
     expect(r.stderr).toMatch(/absolute path/);
   }, 30_000);
 
-  // CI skip: the GitHub Windows runner cannot load Microsoft.PowerShell.Security for Windows PowerShell 5.1 (Get-Acl fails); runs locally.
-  it.skipIf(process.env.CI === 'true')('install-logon-task.ps1 -PrintOnly passes the absolute node to start.ps1 and registers nothing', () => {
+  it('install-logon-task.ps1 -PrintOnly passes the absolute node to start.ps1 and registers nothing', () => {
     const root = mkdtempSync(join(tmpdir(), 'heyauto-inst-'));
     try {
       const r = ps(['-File', join(scripts, 'install-logon-task.ps1'), '-PrintOnly', '-NodePath', process.execPath, '-Root', root], { HEYAUTO_ALLOW_INSECURE_ACL: '1' });
@@ -118,8 +118,7 @@ describe.runIf(process.platform === 'win32')('PowerShell scripts', () => {
     }
   }, 60_000);
 
-  // CI skip: the GitHub Windows runner cannot load Microsoft.PowerShell.Security for Windows PowerShell 5.1 (Get-Acl fails); runs locally.
-  it.skipIf(process.env.CI === 'true')('install-logon-task.ps1 rejects a non-node -NodePath', () => {
+  it('install-logon-task.ps1 rejects a non-node -NodePath', () => {
     const root = mkdtempSync(join(tmpdir(), 'heyauto-inst-'));
     try {
       const r = ps(['-File', join(scripts, 'install-logon-task.ps1'), '-PrintOnly', '-NodePath', 'C:\Windows\System32\cmd.exe', '-Root', root], { HEYAUTO_ALLOW_INSECURE_ACL: '1' });
